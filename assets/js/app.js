@@ -405,9 +405,6 @@ function defectsFor(slug, version, nJoints) {
 
   const applyModel = (instant) => {
     const ch = championAt(r), col = { 0: 3, 3: 4, 6: 5, 9: 6 }[ch];
-    $('#tm-real').parentElement.hidden = OBJ[obj][2] === null;
-    if (OBJ[obj][2] !== null) $('#tm-real').src = `assets/img/cells/q${String(OBJ[obj][2] * 7 + col).padStart(2, '0')}.jpg`;
-    $('#tm-real').alt = `Render of the ${OBJ[obj][1].toLowerCase()} assembled with S${ch}`;
     if (!model) return;
     model.setDefects(defectsFor(model.asset.slug, ch, model.links.length), instant); stage.dirty = true;
     const ev = evaluate(model); if (instant) fitShown = null; showFit(ev.fitness);
