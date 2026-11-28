@@ -354,7 +354,7 @@ function defectsFor(slug, version, nJoints) {
 /* ================= lineage / time machine ================= */
 (async () => {
   const railEl = $('#tm-rail'), svg = $('#tm-svg');
-  const OBJ = [['tape_measure', 'Tape measure', 0], ['cash_register', 'Cash register', 1], ['microscope', 'Microscope', 2], ['computer_desk', 'Computer desk', 3]];
+  const OBJ = [['tape_measure', 'Tape measure', 0], ['cash_register', 'Cash register', null], ['microscope', 'Microscope', 2], ['computer_desk', 'Computer desk', 3]];
   let r = 0, obj = 0, model = null, playing = null, token = 0;
   const stage = new Stage($('#gl-tm'), { orbit: true, fov: 26 });
   stage.enableDrag();
@@ -405,8 +405,9 @@ function defectsFor(slug, version, nJoints) {
 
   const applyModel = (instant) => {
     const ch = championAt(r), col = { 0: 3, 3: 4, 6: 5, 9: 6 }[ch];
-    $('#tm-real').src = `assets/img/cells/q${String(OBJ[obj][2] * 7 + col).padStart(2, '0')}.jpg`;
-    $('#tm-real').alt = `Render from the paper of the ${OBJ[obj][1].toLowerCase()} assembled with S${ch}`;
+    $('#tm-real').parentElement.hidden = OBJ[obj][2] === null;
+    if (OBJ[obj][2] !== null) $('#tm-real').src = `assets/img/cells/q${String(OBJ[obj][2] * 7 + col).padStart(2, '0')}.jpg`;
+    $('#tm-real').alt = `Render of the ${OBJ[obj][1].toLowerCase()} assembled with S${ch}`;
     if (!model) return;
     model.setDefects(defectsFor(model.asset.slug, ch, model.links.length), instant); stage.dirty = true;
     const ev = evaluate(model); if (instant) fitShown = null; showFit(ev.fitness);
@@ -600,10 +601,10 @@ function defectsFor(slug, version, nJoints) {
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); drawC(); } }, { threshold: 0.3 }).observe(cmp);
 
   const q = $('#q-grid');
-  const cols = ['Ground truth', 'Particulate', 'USDCraft', 'S<sub>0</sub> seed', 'S<sub>3</sub>', 'S<sub>6</sub>', 'S<sub>9</sub> final'], rows = [['Tape measure', '2 prismatic joints'], ['Cash register', 'drawer and display'], ['Microscope', '4 joints, 3 types'], ['Computer desk', 'tray and drawer']];
+  const cols = ['Ground truth', 'Particulate', 'USDCraft', 'S<sub>0</sub> seed', 'S<sub>3</sub>', 'S<sub>6</sub>', 'S<sub>9</sub> final'], rows = [['Tape measure', '2 prismatic joints', 0], ['Microscope', '4 joints, 3 types', 2], ['Computer desk', 'tray and drawer', 3]];
   q.append(el('div', 'qh', ''));
   cols.forEach((c, i) => q.append(el('div', 'qh' + (i >= 3 ? ' ours' : ''), c)));
-  rows.forEach(([n, s], rI) => {
+  rows.forEach(([n, s, rI]) => {
     q.append(el('div', 'ql', `${n}<small>${s}</small>`));
     cols.forEach((c, cI) => q.append(el('div', 'qc' + (cI === 6 ? ' best' : ''), `<img loading="lazy" src="assets/img/cells/q${String(rI * 7 + cI).padStart(2, '0')}.jpg" alt="${n}, ${c.replace(/<[^>]+>/g, '')}">`)));
   });
