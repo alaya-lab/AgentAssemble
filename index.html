@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentAssemble: Self-Improving Agents for Articulated 3D Asset Assembly</title>
+<meta name="description" content="AgentAssemble assembles articulated 3D assets from separate parts and rewrites its own Skill from the feedback of repeated rollouts.">
+<meta property="og:title" content="AgentAssemble: Self-Improving Agents for Articulated 3D Asset Assembly">
+<meta property="og:description" content="An LLM agent assembles articulated objects from loose parts. A second agent rewrites its Skill from kinematic diagnostics.">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+</head>
+<body>
+
+<!-- ============ top bar ============ -->
+<header class="bar" id="bar">
+  <a class="bar-logo" href="#top"><img class="logo" src="assets/img/logo.png" alt="" width="18" height="18">AgentAssemble</a>
+  <button class="bar-menu" id="bar-menu" aria-label="Open the section menu" aria-expanded="false" aria-controls="bar-nav"><span></span><span></span></button>
+  <nav class="bar-nav" id="bar-nav" aria-label="Sections">
+    <a href="#film">Film</a><a href="#loop">Method</a><a href="#lineage">Lineage</a><a href="#bench">Workbench</a><a href="#numbers">Results</a><a href="#arti">Benchmark</a>
+  </nav>
+  <a class="bar-rev" href="#lineage" title="Champion Skill at the round selected in the Lineage section">SKILL <b id="bar-rev">S<sub>9</sub></b></a>
+</header>
+
+<!-- ============ hero: scroll to assemble ============ -->
+<section class="hero" id="top">
+  <div class="hero-sticky">
+    <div class="paper-grid"></div>
+    <div class="hero-canvas"><canvas id="gl-hero" role="img" aria-label="Three articulated objects that assemble from loose parts as the page scrolls"></canvas><div class="gl-loading" id="hero-loading">loading parts…</div></div>
+
+    <div class="hero-copy" id="hero-copy">
+      <p class="eyebrow"><span class="tag">SELF-IMPROVING AGENTS</span><span class="tag ghost">arXiv 2026</span></p>
+      <h1><span class="h1-a">Agent</span><span class="h1-b">Assemble</span></h1>
+      <p class="lede">Self-improving agents that assemble articulated 3D assets from loose parts <em>and rewrite their own Skill</em> as they go.</p>
+      <p class="authors">
+        <span>Lian FU<sup>1</sup></span><span>Fengbi Lan<sup>2</sup></span><span>Ruihan Yu<sup>1</sup></span><span>Zhixiang Wang<sup>2</sup></span><span>Kaipeng Zhang<sup>2</sup></span>
+      </p>
+      <p class="affil"><sup>1</sup>The University of Tokyo &nbsp;·&nbsp; <sup>2</sup>Alaya Lab</p>
+      <div class="cta">
+        <a class="btn solid" href="assets/paper.pdf" target="_blank" rel="noopener">Paper<i>PDF</i></a>
+        <a class="btn" href="https://github.com/dougefla/AgentAssemble" target="_blank" rel="noopener">Code<i>GitHub</i></a>
+        <a class="btn" href="https://huggingface.co/datasets/DougeFu/ArtiAssembly" target="_blank" rel="noopener">Dataset<i>Hugging Face</i></a>
+        <a class="btn soon" title="Coming soon" aria-disabled="true">arXiv<i>soon</i></a>
+        <span class="cta-break" aria-hidden="true"></span>
+        <a class="btn" href="#film">Watch the film<i>1:43</i></a>
+        <a class="btn" href="#bench">Try the workbench<i>3D</i></a>
+      </div>
+    </div>
+
+    <ol class="hero-steps" id="hero-steps">
+      <li data-step="1">
+        <span class="num">1</span>
+        <h3>Unpack the parts</h3>
+        <p>The agent receives separate part meshes. Each one is rotated at random and rescaled. It also gets one reference image and a URDF template with every pose and joint left blank.</p>
+      </li>
+      <li data-step="2">
+        <span class="num">2</span>
+        <h3>Fit every part</h3>
+        <p>The Executor recovers the rotation, scale, and position of each part through an SDK, while a Runtime Validator checks every step in simulation.</p>
+      </li>
+      <li data-step="3">
+        <span class="num">3</span>
+        <h3>Give it motion</h3>
+        <p>Every joint gets a pivot and an axis. A GT-based Evaluator then scores the motion of each joint and returns a diagnosis.</p>
+        <span class="count"><i class="k rev"></i>revolute <i class="k pri"></i>prismatic</span>
+      </li>
+    </ol>
+
+    <div class="hero-rail" aria-hidden="true"><span id="hero-rail-fill"></span><b>parts</b><b>pose</b><b>motion</b></div>
+    <div class="scroll-cue" id="scroll-cue"><span></span>scroll to assemble</div>
+  </div>
+</section>
+
+<!-- ============ film ============ -->
+<section class="film" id="film">
+  <div class="wrap">
+    <div class="sec-head light">
+      <span class="sec-no">01 · Film</span>
+      <div><h2>One film shows how a Skill gets improved</h2></div>
+    </div>
+    <div class="theater">
+      <div class="screen">
+        <video id="demo" preload="metadata" playsinline aria-label="AgentAssemble demo film, 1 minute 43 seconds" poster="assets/videos/demo_v2_poster.jpg" src="assets/videos/demo_v2.mp4"></video>
+        <div class="gl-loading film-wait" aria-live="polite">loading the film…</div>
+        <button class="play" id="play" aria-label="Play the film"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <div class="vbar">
+          <button id="v-toggle" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+          <div class="vtrack" id="v-track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="103" aria-valuenow="0" aria-valuetext="0:00 of 1:43"><span id="v-fill"></span><div id="v-marks"></div></div>
+          <span class="vtime" id="v-time">0:00 / 1:43</span>
+          <button id="v-mute" aria-label="Sound is on. Mute it">SOUND</button>
+          <button id="v-full" aria-label="Full screen">FULL</button>
+        </div>
+      </div>
+      <ol class="chapters" id="chapters"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ loops ============ -->
+<section class="sec" id="loop">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">02 · Method</span>
+      <div><h2>Two nested loops around one Skill</h2><p>The inner loop assembles one object. The outer loop rewrites the Skill. Select a component to see what it does.</p></div>
+    </div>
+    <div class="loops">
+      <div class="loops-fig">
+        <svg id="loops-svg" viewBox="0 30 856 440" role="img" aria-label="Diagram of the Runtime Assembly Loop and the Self-Improvement Loop"></svg>
+      </div>
+      <aside class="loops-card" id="loops-card"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ lineage / time machine ============ -->
+<section class="sec tinted" id="lineage">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">03 · Lineage</span>
+      <div><h2>Twelve rounds, three accepted edits, no human edit</h2><p>Scrub through the run. Every candidate Skill must pass the two-layer regression strategy before it replaces the champion.</p></div>
+    </div>
+
+    <div class="tm">
+      <div class="tm-rail" id="tm-rail"></div>
+
+      <div class="tm-grid">
+        <div class="tm-chart panel">
+          <div class="panel-h"><span>FITNESS BY ROUND</span><span class="hint">measured</span></div>
+          <svg id="tm-svg" viewBox="0 0 440 430" role="img" aria-label="Validation fitness of the champion and of every candidate, and train fitness, over the twelve rounds"></svg>
+          <div class="legend"><span><i class="l-champ"></i>champion, validation</span><span><i class="l-cand"></i>candidate, validation</span><span><i class="l-train"></i>candidate, train</span></div>
+        </div>
+
+        <div class="tm-edit panel">
+          <div class="panel-h"><span id="tm-file">SKILL.md</span><span id="tm-round">round 0</span></div>
+          <div class="stamp" id="tm-stamp">SEED</div>
+          <h3 id="tm-title"></h3>
+          <pre class="diff" id="tm-diff"></pre>
+          <div class="gate">
+            <div class="gate-h"><span>REGRESSION STRATEGY</span><span id="tm-z"></span></div>
+            <div class="gate-bar"><i id="tm-zfill"></i><em style="left:62.5%"></em><span style="left:25%">0</span><span style="left:62.5%">z ≥ 1.5</span></div>
+            <p id="tm-gate-note"></p>
+          </div>
+        </div>
+
+        <div class="tm-view panel">
+          <div class="panel-h"><span>THE CHAMPION ASSEMBLES A TEST OBJECT</span><span id="tm-champ">S<sub>0</sub></span></div>
+          <div class="tm-stage"><canvas id="gl-tm" role="img" aria-label="3D view of the selected test object as the champion Skill assembles it"></canvas>
+            <div class="gl-loading" id="tm-loading">loading parts…</div>
+            <figure class="tm-real"><img id="tm-real" alt="Render from the paper" width="96" height="96"><figcaption>from the paper</figcaption></figure>
+            <div class="tm-fit"><span>fitness</span><b id="tm-fit">–</b><i id="tm-pass" hidden>FAIL</i></div>
+          </div>
+          <div class="chips" id="tm-objs"></div>
+        </div>
+      </div>
+
+      <div class="tm-ctrl">
+        <button class="btn solid small" id="tm-play">Replay the run</button>
+        <label class="toggle"><input type="checkbox" id="tm-axes" checked><span></span>joint axes</label>
+        <p class="note faint">Fitness curves and regression statistics are the measured values of the reported run. The 3D view and the Skill excerpts are illustrative reconstructions of the errors each version makes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ workbench ============ -->
+<section class="sec" id="bench">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">04 · Workbench</span>
+      <div><h2>The workbench</h2><p>Drag a part to drive its joint. Scramble the object, pick a Skill version, and let the GT-based Evaluator diagnose the result.</p></div>
+    </div>
+
+    <div class="wb">
+      <div class="wb-shelf" id="wb-shelf"></div>
+
+      <div class="wb-stage panel">
+        <canvas id="gl-wb" role="img" aria-label="Interactive 3D view of the selected object. Drag a part to move its joint"></canvas>
+        <div class="wb-title"><b id="wb-name">Microscope</b><span id="wb-sub"></span></div>
+        <div class="wb-hint" id="wb-hint">drag a part · drag the background to orbit</div>
+        <div class="wb-loading" id="wb-loading">loading parts…</div>
+        <div class="wb-tools">
+          <button class="tool" id="wb-scramble"><b>Scramble</b><i>loose parts</i></button>
+          <button class="tool accent" id="wb-assemble"><b>Assemble</b><i>run the Skill</i></button>
+          <button class="tool" id="wb-explode" aria-pressed="false"><b>Explode</b><i>exploded view</i></button>
+          <button class="tool" id="wb-play" aria-pressed="false"><b>Sweep</b><i>all joints</i></button>
+        </div>
+      </div>
+
+      <aside class="wb-side">
+        <div class="panel">
+          <div class="panel-h"><span>SKILL VERSION</span><span class="hint">illustrative</span></div>
+          <div class="seg" id="wb-skill"></div>
+          <div class="seg seg-style" id="wb-style">
+            <button data-style="color" class="on">Colour</button><button data-style="manual">Blueprint</button><button data-style="xray">X-ray</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span>JOINTS</span><label class="toggle mini"><input type="checkbox" id="wb-axes" checked><span></span>axes</label></div>
+          <div class="sliders" id="wb-sliders"></div>
+        </div>
+        <div class="panel eval">
+          <div class="panel-h"><span>GT-BASED EVALUATOR</span><b id="wb-verdict" class="verdict wait">WAITING</b></div>
+          <div class="fit"><span>fitness</span><div class="fit-bar"><i id="wb-fitbar" style="width:0"></i></div><b id="wb-fit">–</b></div>
+          <table class="checks" id="wb-checks"></table>
+          <p class="note eval-note">An object passes when the motion of every joint is correct.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ numbers ============ -->
+<section class="sec tinted" id="numbers">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">05 · Results</span>
+      <div><h2>The improved Skill transfers</h2><p>The Skill was improved with one Executor model only. It raises fitness under every other model, on object categories the loop never saw.</p></div>
+    </div>
+
+    <div class="num-grid">
+      <div class="panel">
+        <div class="panel-h"><span>TEST SPLIT · FOUR EXECUTOR MODELS</span>
+          <div class="seg small" id="nm-metric"><button data-m="fit" class="on">Fitness</button><button data-m="pass">Pass Rate</button></div>
+        </div>
+        <div class="seg skillseg" id="nm-skill"></div>
+        <div class="bars" id="nm-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span>ALL JOINTS CORRECT RATE</span>
+          <div class="seg small" id="cmp-tier"><button data-t="all" class="on">All</button><button data-t="easy">Easy</button><button data-t="medium">Medium</button><button data-t="hard">Hard</button></div>
+        </div>
+        <div class="cmp" id="cmp"></div>
+        <div class="takeaway" id="cmp-take"></div>
+      </div>
+    </div>
+
+    <div class="gallery panel">
+      <div class="panel-h"><span>QUALITATIVE RESULTS · RENDERS FROM THE PAPER</span><span class="hint">hover a render</span></div>
+      <div class="q-grid" id="q-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ArtiAssembly ============ -->
+<section class="arti" id="arti">
+  <div class="arti-wall" id="arti-wall" role="img" aria-label="Renders of ArtiAssembly objects"></div>
+  <div class="wrap arti-inner">
+    <div class="sec-head light">
+      <span class="sec-no">06 · Benchmark</span>
+      <div><h2>ArtiAssembly</h2><p>A benchmark of articulated everyday objects with ground-truth URDFs, sanitized part meshes, and a lightweight engine on which many agents assemble in parallel.</p></div>
+    </div>
+    <div class="arti-stats">
+      <div><b data-count="0" data-to="300" data-dec="0">300</b><span>objects, each its own category</span></div>
+      <div><b data-count="0" data-to="1723" data-dec="0" data-sep="1">1,723</b><span>links</span></div>
+      <div><b data-count="0" data-to="1400" data-dec="0" data-sep="1">1,400</b><span>movable joints</span></div>
+      <div><b data-count="0" data-to="26" data-dec="0">26</b><span>domains</span></div>
+      <div><b data-count="0" data-to="4" data-dec="0">4</b><span>tiers of complexity</span></div>
+    </div>
+    <div class="tiers" id="tiers"></div>
+    <div class="cta arti-cta"><a class="btn" href="https://huggingface.co/datasets/DougeFu/ArtiAssembly" target="_blank" rel="noopener">Get the dataset<i>Hugging Face</i></a></div>
+  </div>
+</section>
+
+<!-- ============ cite ============ -->
+<section class="sec cite" id="cite">
+  <div class="wrap cite-grid">
+    <div>
+      <div class="sec-head"><span class="sec-no">07 · Cite</span><div><h2>Cite</h2><p>If AgentAssemble is useful for your work, please cite the paper.</p></div></div>
+      <div class="cta">
+        <a class="btn solid" href="assets/paper.pdf" target="_blank" rel="noopener">Paper<i>PDF</i></a>
+        <a class="btn" href="https://github.com/dougefla/AgentAssemble" target="_blank" rel="noopener">Code<i>GitHub</i></a>
+        <a class="btn" href="https://huggingface.co/datasets/DougeFu/ArtiAssembly" target="_blank" rel="noopener">Dataset<i>Hugging Face</i></a>
+        <a class="btn" href="https://github.com/dougefla/Light3jsPhyx" target="_blank" rel="noopener">Engine<i>Light-3js-phyx</i></a>
+      </div>
+    </div>
+    <div class="bib">
+      <button id="bib-copy" aria-label="Copy the BibTeX entry">copy</button>
+<pre id="bib">@article{fu2026agentassemble,
+  title   = {AgentAssemble: Self-Improving Agents for
+             Articulated 3D Asset Assembly},
+  author  = {Fu, Lian and Lan, Fengbi and
+             Yu, Ruihan and Wang, Zhixiang and
+             Zhang, Kaipeng},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap"><span><img class="logo" src="assets/img/logo.png" alt="" width="18" height="18">AgentAssemble</span><span>The University of Tokyo · Alaya Lab</span><span>© 2026 the authors · built with three.js</span></div>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
