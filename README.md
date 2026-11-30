@@ -6,4 +6,4 @@ Page https://alaya-lab.github.io/AgentAssemble/
 
 Code https://github.com/dougefla/AgentAssemble
 
-Dataset https://huggingface.co/datasets/DougeFu/ArtiAssembly
+Dataset https://huggingface.co/datasets/AlayaLab/ArtiAssembly
