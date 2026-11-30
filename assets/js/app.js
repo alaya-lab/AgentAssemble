@@ -99,16 +99,16 @@ function defectsFor(slug, version, nJoints) {
 
 /* ================= top bar, reveal, counters ================= */
 {
-  const bar = $('#bar'); let last = 0;
+  const bar = $('#bar');
   bar.classList.toggle('top', scrollY < 8);
-  addEventListener('scroll', () => { const y = scrollY; bar.classList.toggle('top', y < 8); bar.classList.toggle('hide', y > innerHeight * 0.5 && y > last + 4); if (y < last - 4) bar.classList.remove('hide'); last = y; }, { passive: true });
+  // the bar stays in place while the page scrolls
+  addEventListener('scroll', () => bar.classList.toggle('top', scrollY < 8), { passive: true });
   // phones: the section links open as a sheet under the bar
   const menu = $('#bar-menu'), setMenu = (open) => { bar.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.setAttribute('aria-label', open ? 'Close the section menu' : 'Open the section menu'); };
   menu.onclick = () => setMenu(!bar.classList.contains('open'));
   $$('.bar-nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { setMenu(false); menu.focus(); } });
   addEventListener('pointerdown', (e) => { if (bar.classList.contains('open') && !bar.contains(e.target)) setMenu(false); });
-  addEventListener('scroll', () => { if (bar.classList.contains('hide')) setMenu(false); }, { passive: true });
   const links = $$('.bar-nav a'), secs = links.map((a) => $(a.getAttribute('href')));
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a, i) => { const on = secs[i] === e.target; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }), { rootMargin: '-45% 0px -50% 0px' });
   secs.forEach((s) => s && io.observe(s));
