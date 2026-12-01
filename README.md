@@ -4,6 +4,6 @@ Source of the project page of "AgentAssemble: Self-Improving Agents for Articula
 
 Page https://alaya-lab.github.io/AgentAssemble/
 
-Code https://github.com/dougefla/AgentAssemble
+Code https://github.com/AlayaLab/AgentAssemble
 
 Dataset https://huggingface.co/datasets/AlayaLab/ArtiAssembly
